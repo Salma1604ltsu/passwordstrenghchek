@@ -4,18 +4,19 @@ import string
 import tkinter as tk
 from tkinter import messagebox
 
-def is_strong_password(password):
+def check_password_requirements(password):
+    missing = []
     if len(password) < 12:
-        return False
+        missing.append("at least 12 characters")
     if not re.search(r'[A-Z]', password):
-        return False
+        missing.append("at least one uppercase letter (A-Z)")
     if not re.search(r'[a-z]', password):
-        return False
+        missing.append("at least one lowercase letter (a-z)")
     if not re.search(r'[0-9]', password):
-        return False
+        missing.append("at least one digit (0-9)")
     if not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
-        return False
-    return True
+        missing.append("at least one special character (e.g., !@#$%^&*)")
+    return missing
 
 def generate_strong_password():
     length = 12
@@ -29,13 +30,15 @@ def generate_strong_password():
 
 def check_password():
     password = password_entry.get()
-    if is_strong_password(password):
+    missing = check_password_requirements(password)
+    if not missing:
         result_label.config(text="Great job! Your password is strong and secure.", fg="green")
         messagebox.showinfo("Password Check", "Great job! Your password is strong and secure.")
     else:
+        missing_text = "Please add:\n- " + "\n- ".join(missing)
+        result_label.config(text=missing_text, fg="red")
         suggested_password = generate_strong_password()
-        result_label.config(text=f"It looks like your password is weak.\nSuggested strong password:\n{suggested_password}", fg="red")
-        messagebox.showwarning("Password Check", f"It looks like your password is weak.\nSuggested strong password:\n{suggested_password}")
+        messagebox.showwarning("Password Check", f"Your password is missing:\n{', '.join(missing)}\n\nSuggested strong password:\n{suggested_password}")
 
 # Create the main window
 root = tk.Tk()
@@ -60,7 +63,7 @@ password_label.pack(padx=10, pady=(0,5))
 password_entry = tk.Entry(root, show="*", width=40)
 password_entry.pack(padx=10, pady=(0,5))
 
-# Result label for color feedback below entry
+# Result label for detailed feedback below entry
 result_label = tk.Label(root, text="", justify="left")
 result_label.pack(padx=10, pady=(0,10))
 
