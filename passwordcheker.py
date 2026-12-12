@@ -1,5 +1,7 @@
 import re
-import random
+from secrets import SystemRandom
+
+rng = SystemRandom()
 import string
 import tkinter as tk
 from tkinter import messagebox
@@ -19,21 +21,21 @@ def check_password_requirements(password):
     return missing
 
 def generate_strong_password():
-    length = 12
-    upper = random.choice(string.ascii_uppercase)
-    lower = random.choice(string.ascii_lowercase)
-    digit = random.choice(string.digits)
-    special = random.choice("!@#$%^&*(),.?\":{}|<>")
-    all_characters = upper + lower + digit + special + ''.join(random.choices(string.ascii_letters + string.digits + "!@#$%^&*(),.?\":{}|<>", k=length-4))
-    strong_password = ''.join(random.sample(all_characters, len(all_characters)))
+    length = 16
+    upper = rng.choice(string.ascii_uppercase)
+    lower = rng.choice(string.ascii_lowercase)
+    digit = rng.choice(string.digits)
+    special = rng.choice("!@#$%^&*(),.?\":{}|<>")
+    all_characters = upper + lower + digit + special + ''.join(rng.choices(string.ascii_letters + string.digits + "!@#$%^&*(),.?\":{}|<>", k=length-4))
+    strong_password = ''.join(rng.sample(all_characters, len(all_characters)))
     return strong_password
 
 def check_password():
     password = password_entry.get()
     missing = check_password_requirements(password)
     if not missing:
-        result_label.config(text="Great job! Your password is strong and secure.", fg="green")
-        messagebox.showinfo("Password Check", "Great job! Your password is strong and secure.")
+        result_label.config(text="All listed requirements are met.", fg="green")
+        messagebox.showinfo("Password Check", "All listed requirements are met.")
     else:
         missing_text = "Please add:\n- " + "\n- ".join(missing)
         result_label.config(text=missing_text, fg="red")
